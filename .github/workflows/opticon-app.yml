@@ -72,6 +72,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "app-v${{ needs.build.outputs.version }}" --repo "${{ github.repository }}" > /dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.exists == 'false'
+        with:
+          sparse-checkout: opticon-app/RELEASE.md
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@v4
         if: steps.check.outputs.exists == 'false'
         with:
