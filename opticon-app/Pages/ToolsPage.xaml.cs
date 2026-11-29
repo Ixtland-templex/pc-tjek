@@ -45,7 +45,8 @@ namespace Opticon.Pages
 
         async void LoadAds()
         {
-            ads = await Task.Run(() => Ads.Rows());
+            try { ads = await Task.Run(() => Ads.Rows()); }
+            catch (Exception ex) { App.Log("Reklamer: " + ex); AdsSub.Text = "Kunne ikke læse indstillingerne: " + ex.Message; BtnAds.IsEnabled = false; return; }
             AdsList.ItemsSource = ads;
             int on = ads.Count(a => a.Installed);
             AdsSub.Text = on == 0 ? "✓ Alle reklamer og forslag er slået fra." : on + " af " + ads.Count + " er slået til. Slå dem fra med ét klik. Kan altid sættes tilbage.";
@@ -91,8 +92,9 @@ namespace Opticon.Pages
             if (sel.Count == 0) return;
             if (MessageBox.Show("Disse apps fjernes for din bruger:\n\n" + string.Join("\n", sel.Select(s => "•  " + s.Name)) + "\n\nDe kan hentes igen gratis i Microsoft Store. Fortsæt?", "Fjern apps", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             BtnBloat.IsEnabled = false;
-            foreach (var b in sel) { b.Status = "Fjerner…"; var r = b; b.Status = await Task.Run(() => Bloat.Remove(r)); if (b.Status.StartsWith("✓")) b.Installed = false; }
-            BtnBloat.IsEnabled = true;
+            try { foreach (var b in sel) { b.Status = "Fjerner…"; var r = b; b.Status = await Task.Run(() => Bloat.Remove(r)); if (b.Status.StartsWith("✓")) b.Installed = false; } }
+            catch (Exception ex) { App.Log("Fjern apps: " + ex); MessageBox.Show(ex.Message, "Opticon"); }
+            finally { BtnBloat.IsEnabled = true; }
             BloatSub.Text = "Færdig. Fjernede apps forsvinder fra listen næste gang, du åbner siden.";
         }
 
@@ -102,15 +104,19 @@ namespace Opticon.Pages
             if (sel.Count == 0) { MessageBox.Show("Sæt flueben ved de programmer, du vil installere (dem, der ikke allerede er installeret).", "Opticon"); return; }
             BtnInstall.IsEnabled = false;
             int n = 0;
-            foreach (var i in sel)
+            try
             {
-                n++; InstallSub.Text = "Installerer " + i.Name + " (" + n + " af " + sel.Count + ")… Windows kan spørge om lov.";
-                i.Status = "Installerer…"; var id = i.Id;
-                i.Status = await Task.Run(() => Installs.Install(id));
-                if (i.Status.StartsWith("✓")) { i.Installed = true; i.Selected = false; }
+                foreach (var i in sel)
+                {
+                    n++; InstallSub.Text = "Installerer " + i.Name + " (" + n + " af " + sel.Count + ")… Windows kan spørge om lov.";
+                    i.Status = "Installerer…"; var id = i.Id;
+                    try { i.Status = await Task.Run(() => Installs.Install(id)); }
+                    catch (Exception ex) { App.Log("winget " + id + ": " + ex.Message); i.Status = ex is System.ComponentModel.Win32Exception ? "winget mangler" : "Fejl"; }
+                    if (i.Status.StartsWith("✓")) { i.Installed = true; i.Selected = false; }
+                }
+                InstallSub.Text = sel.Any(x => x.Status == "winget mangler") ? "winget (App Installer) mangler. Installér \"App Installer\" fra Microsoft Store, og prøv igen." : "Færdig. Programmerne ligger i Start-menuen.";
             }
-            InstallSub.Text = "Færdig. Programmerne ligger i Start-menuen.";
-            BtnInstall.IsEnabled = true;
+            finally { BtnInstall.IsEnabled = true; }
         }
 
         void BatReport_Click(object sender, RoutedEventArgs e) { try { Battery.OpenReport(); } catch (Exception ex) { MessageBox.Show(ex.Message); } }

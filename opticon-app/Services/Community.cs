@@ -171,6 +171,9 @@ namespace Opticon.Services
             Func<JsonElement, string, bool> boo = (e, k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.True;
             Func<JsonElement, string, double> score = (e, k) => e.TryGetProperty("scores", out var s) && s.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
             var valid = all.Where(e => e.TryGetProperty("v", out var v) && v.ValueKind == JsonValueKind.Number && v.GetInt32() == TestVersion && !boo(e, "battery")).ToList();
+            // Dit eget delte resultat skal ikke tælle med (ellers sammenligner du dig med dig selv).
+            Func<JsonElement, bool> isMine = e => Math.Abs(score(e, "cpu1") - me.Cpu1) < 0.01 && Math.Abs(score(e, "cpuN") - me.CpuN) < 0.01 && Math.Abs(score(e, "gpu") - me.Gpu) < 0.01;
+            valid = valid.Where(e => !isMine(e)).ToList();
             string myCpu = Norm(me.CpuName), myGpu = Norm(me.GpuName);
             var sameCpu = valid.Where(e => Norm(str(e, "cpu")) == myCpu && boo(e, "laptop") == me.Laptop).ToList();
             var sameGpu = valid.Where(e => Norm(str(e, "gpu")) == myGpu && boo(e, "laptop") == me.Laptop && NewGpuMethod(str(e, "app"))).ToList();
