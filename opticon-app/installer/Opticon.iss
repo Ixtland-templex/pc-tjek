@@ -58,9 +58,9 @@ Name: "{group}\Opticon"; Filename: "{app}\Opticon.exe"
 Name: "{autodesktop}\Opticon"; Filename: "{app}\Opticon.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Opticon.exe"; Description: "Start Opticon nu"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Opticon.exe"; Description: "Start Opticon nu"; Flags: nowait postinstall skipifsilent runasoriginaluser
 ; Ved automatisk opdatering (stille installation) startes den nye version igen
-Filename: "{app}\Opticon.exe"; Flags: nowait; Check: WizardSilent
+Filename: "{app}\Opticon.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [Code]
 // Luk Opticon (også Vagten i baggrunden), så filerne kan erstattes

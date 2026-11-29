@@ -163,7 +163,8 @@ namespace Opticon.Services
             foreach (var hive in new[] { Registry.LocalMachine, Registry.CurrentUser })
                 foreach (var path in new[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" })
                     try { using (var k = hive.OpenSubKey(path)) if (k != null) foreach (var sub in k.GetSubKeyNames()) using (var s = k.OpenSubKey(sub)) { var n = s?.GetValue("DisplayName") as string; if (!string.IsNullOrEmpty(n)) names.Add(n.ToLowerInvariant()); } } catch { }
-            return List.Select(x => { bool inst = names.Any(n => n.StartsWith(x.Item3)); return new PickRow { Id = x.Item1, Name = x.Item2, Note = x.Item4, Installed = inst, State = inst ? "✓ Installeret" : "" }; }).ToList();
+            try { foreach (var p in new Windows.Management.Deployment.PackageManager().FindPackagesForUser("")) { try { names.Add(p.Id.Name.ToLowerInvariant()); } catch { } } } catch { }
+            return List.Select(x => { var k = x.Item3.Replace(" ", ""); bool inst = names.Any(n => n.StartsWith(x.Item3) || (n.Contains(".") && n.Replace(" ", "").Contains(k))); return new PickRow { Id = x.Item1, Name = x.Item2, Note = x.Item4, Installed = inst, State = inst ? "✓ Installeret" : "" }; }).ToList();
         }
 
         public static string Install(string id)
@@ -329,9 +330,9 @@ namespace Opticon.Services
                     if (times.Count == 0) { rows.Add(new PingRow { Target = t.Item1, Result = "Intet svar", Note = "Kan være blokeret af en firewall", DotBrush = DotBrushes.For("#6B7488") }); continue; }
                     double avg = times.Average(); double jit = times.Count > 1 ? times.Zip(times.Skip(1), (a, b) => (double)Math.Abs(a - b)).Average() : 0; double loss = 100.0 * lost / 30;
                     bool local = t.Item2 == gateway;
-                    int lvl = loss > 2 || (local ? avg > 10 : avg > 60) || jit > (local ? 5 : 15) ? 0 : loss > 0 || (local ? avg > 4 : avg > 35) || jit > (local ? 2 : 8) ? 1 : 2;
+                    int lvl = loss > 2 || (local ? avg > 25 : avg > 60) || jit > (local ? 15 : 15) ? 0 : loss > 0 || (local ? avg > 10 : avg > 35) || jit > (local ? 8 : 8) ? 1 : 2;
                     rows.Add(new PingRow { Target = t.Item1, Result = Math.Round(avg) + " ms · udsving " + Math.Round(jit, 1) + " ms · tab " + Math.Round(loss) + " %", Note = lvl == 2 ? "Fint" : lvl == 1 ? "Okay" : "Dårligt", DotBrush = DotBrushes.For(lvl == 2 ? "#4ADE80" : lvl == 1 ? "#F5B83D" : "#F05252") });
-                    if (local && (avg > 10 || loss > 0)) advice.Add("Allerede forbindelsen til din egen router er langsom eller ustabil. Det er dit hjemmenetværk (Wi-Fi eller kabel), ikke internettet.");
+                    if (local && (avg > 25 || loss > 0)) advice.Add("Allerede forbindelsen til din egen router er langsom eller ustabil. Det er dit hjemmenetværk (Wi-Fi eller kabel), ikke internettet.");
                     if (!local && loss > 2) advice.Add("Der forsvinder pakker på vej ud på internettet. Genstart routeren. Fortsætter det, så kontakt din internetudbyder.");
                 }
             if (advice.Count == 0) advice.Add("✓ Din forbindelse ser god ud til spil.");

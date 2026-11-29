@@ -34,10 +34,11 @@ namespace Opticon.Services
                 if (e.Id == 1116) add(e.TimeCreated, "Defender", "Trussel opdaget", d, 0);
                 else if (e.Id == 1117) add(e.TimeCreated, "Defender", "Defender fjernede eller blokerede en trussel", d, 1);
                 else if (e.Id == 5001) add(e.TimeCreated, "Defender", "Realtidsbeskyttelse blev slået FRA", "", 0);
+                else if (e.Id == 5007 && Regex.IsMatch(d, @"(WdConfigHash|ToastDbTrigger|\\Features\\|SignatureUpdate|LastUpdate)", RegexOptions.IgnoreCase)) { }
                 else if (e.Id == 5007) add(e.TimeCreated, "Defender", Regex.IsMatch(d, "Exclusion", RegexOptions.IgnoreCase) ? "En Defender-undtagelse blev ændret" : "En Defender-indstilling blev ændret", d, Regex.IsMatch(d, "Exclusion", RegexOptions.IgnoreCase) ? 1 : 2);
             }
             // Installationer og opdateringer
-            foreach (var e in Events.Read("Application", "1033", days, 300, "MsiInstaller")) add(e.TimeCreated, "Program", "Installeret: " + Events.Prop(e, 0), Events.Prop(e, 5), 2);
+            foreach (var e in Events.Read("Application", "1033", days, 300, "MsiInstaller")) add(e.TimeCreated, "Program", "Installeret: " + Events.Prop(e, 0), Events.Prop(e, 5) == "(NULL)" ? "" : Events.Prop(e, 5), 2);
             foreach (var e in Events.Read("Application", "1034", days, 300, "MsiInstaller")) add(e.TimeCreated, "Program", "Afinstalleret: " + Events.Prop(e, 0), "", 2);
             foreach (var e in Events.Read("System", "19", days, 300, "Microsoft-Windows-WindowsUpdateClient")) add(e.TimeCreated, "Windows Update", "Opdatering installeret", Events.Prop(e, 0), 2);
             foreach (var e in Events.Read("System", "7045", days, 200)) add(e.TimeCreated, "Tjeneste", "Ny tjeneste installeret: " + Events.Prop(e, 0), Events.Prop(e, 1), 1);

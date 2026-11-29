@@ -72,7 +72,7 @@ namespace Opticon.Services
                 if (l.Length < starts[3] || Regex.IsMatch(l, @"^\d+ (opgraderinger|upgrades|pakke|package)")) continue;
                 var name = cut(l, starts[0], starts[1]); var id = cut(l, starts[1], starts[2]); var ver = cut(l, starts[2], starts[3]);
                 var avail = cut(l, starts[3], starts.Count > 4 ? starts[4] : -1);
-                if (id.Length > 0 && !id.Contains(" ") && avail.Length > 0) outp.Add(new AppUpdate { Name = name, Id = id, Version = ver, Available = avail });
+                if (id.Length > 0 && !id.Contains(" ") && avail.Length > 0) outp.Add(new AppUpdate { Name = System.Text.RegularExpressions.Regex.Replace(name, @"\s*\((remove only|kun fjern)\)\s*$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Id = id, Version = ver, Available = avail });
             }
             return outp;
         }
