@@ -209,8 +209,7 @@ namespace Opticon
         async void Update_Click(object sender, RoutedEventArgs e)
         {
             if (pending == null) return;
-            var notes = string.IsNullOrWhiteSpace(pending.Notes) ? "" : "\n\n" + (pending.Notes.Length > 600 ? pending.Notes.Substring(0, 600) + "…" : pending.Notes);
-            if (MessageBox.Show("Opticon " + pending.Version.ToString(3) + " er klar." + notes + "\n\nOpdatér nu? Opticon lukker kort og starter igen.", "Ny version", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show("Opticon " + pending.Version.ToString(3) + " er klar (du har " + Updater.Current.ToString(3) + ").\n\nOpdatér nu? Opticon lukker kort og starter igen af sig selv.", "Ny version", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes) return;
             BtnUpdate.IsEnabled = false;
             try { await Updater.Install(pending, new Progress<string>(t => BtnUpdate.Content = t)); }
             catch (Exception ex)

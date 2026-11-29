@@ -50,6 +50,8 @@ namespace Opticon.Pages
             AdsList.ItemsSource = ads;
             int on = ads.Count(a => a.Installed);
             AdsSub.Text = on == 0 ? "✓ Alle reklamer og forslag er slået fra." : on + " af " + ads.Count + " er slået til. Slå dem fra med ét klik. Kan altid sættes tilbage.";
+            AdsList.Visibility = on == 0 ? Visibility.Collapsed : Visibility.Visible;
+            BtnAds.Visibility = on == 0 ? Visibility.Collapsed : Visibility.Visible;
             BtnAdsUndo.Visibility = Ads.HasBackup ? Visibility.Visible : Visibility.Collapsed;
         }
 

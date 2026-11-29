@@ -66,7 +66,7 @@ namespace Opticon.Services
             {
                 var c = new DriveInfo("C");
                 int pct = (int)Math.Round(100.0 * c.AvailableFreeSpace / c.TotalSize);
-                add(pct >= 20 ? 2 : pct >= 10 ? 1 : 0, "Ledig plads på C:", Math.Round(c.AvailableFreeSpace / 1e9) + " GB (" + pct + " %)", pct >= 20 ? "Fint" : "Under 20 % ledig gør Windows langsommere. Brug Oprydning");
+                add(pct >= 20 ? 2 : pct >= 10 ? 1 : 0, "Ledig plads på C:", (c.AvailableFreeSpace / 1073741824L) + " GB (" + pct + " %)", pct >= 20 ? "Fint" : "Under 20 % ledig gør Windows langsommere. Brug Oprydning");
             }
             catch { }
 

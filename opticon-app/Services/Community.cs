@@ -202,13 +202,13 @@ namespace Opticon.Services
                     if (k == "gpu")
                     {
                         if (myGref <= 0 || !NewGpuMethod(str(e, "app"))) continue;
-                        var gk = GpuKey(str(e, "gpu")); if (gk == null || !es.Gpu.ContainsKey(gk)) continue;
+                        var gk = GpuKey(str(e, "gpu")); if (gk == null || gk == myGk || !es.Gpu.ContainsKey(gk)) continue;
                         vals.Add(v * myGref / es.Gpu[gk]);
                     }
                     else
                     {
                         if (myCref == null) continue;
-                        var ck = CpuKey(str(e, "cpu")); if (ck == null || !es.Cpu.ContainsKey(ck)) continue;
+                        var ck = CpuKey(str(e, "cpu")); if (ck == null || ck == myCk || !es.Cpu.ContainsKey(ck)) continue;
                         int i = k == "cpu1" ? 0 : 1;
                         vals.Add(v * myCref[i] / es.Cpu[ck][i]);
                     }

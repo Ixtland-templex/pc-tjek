@@ -28,7 +28,7 @@ namespace Opticon.Pages
             {
                 items = await Task.Run(() => WingetUpdates.List());
                 List.ItemsSource = items;
-                Sum.Text = items.Count == 0 ? "✓ Alle programmer er opdaterede." : items.Count + " programmer kan opdateres.";
+                Sum.Text = items.Count == 0 ? "✓ Alle programmer er opdaterede." : (items.Count == 1 ? "1 program kan opdateres." : items.Count + " programmer kan opdateres.");
                 BtnUpgrade.IsEnabled = items.Any(i => i.Selected);
             }
             catch (Exception ex) { App.Log("winget: " + ex.Message); Sum.Text = ex.Message; }

@@ -21,7 +21,8 @@ namespace Opticon.Pages
             BtnAdmin.Visibility = Admin.IsElevated ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        public void OnShown() { }
+        bool autoMeasured;
+        public void OnShown() { if (!autoMeasured) { autoMeasured = true; Measure_Click(null, null); } }
 
         void Admin_Click(object sender, RoutedEventArgs e) { Admin.RestartElevated("--page clean"); }
 
