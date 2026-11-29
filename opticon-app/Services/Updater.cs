@@ -82,7 +82,11 @@ namespace Opticon.Services
             File.WriteAllBytes(file, bytes);
             App.Log("Opdatering " + u.Version + " hentet og tjekket (" + actual.Substring(0, 16) + ")");
             status.Report("Installerer " + u.Version.ToString(3) + "… Opticon starter igen om lidt.");
-            Process.Start(new ProcessStartInfo(file, "/SILENT /SUPPRESSMSGBOXES /NORESTART /SP-") { UseShellExecute = true });
+            // Installeren køres via cmd, så Opticon altid starter igen bagefter: også hvis man siger nej til Windows' spørgsmål om lov,
+            // eller installationen fejler. Lykkes den, starter installeren selv den nye version, og den ekstra start viser bare vinduet.
+            var exe = Process.GetCurrentProcess().MainModule.FileName;
+            var cmdLine = "/c \"\"" + file + "\" /SILENT /SUPPRESSMSGBOXES /NORESTART /SP- & ping -n 4 127.0.0.1 >nul & start \"\" \"" + exe + "\"\"";
+            Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), cmdLine) { UseShellExecute = false, CreateNoWindow = true });
             await Task.Delay(800);
             App.Exiting = true;
             System.Windows.Application.Current.Shutdown();
