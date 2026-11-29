@@ -86,4 +86,5 @@ jobs:
           files: |
             dist/*.exe
             dist/*.sha256
+          body_path: opticon-app/RELEASE.md
           generate_release_notes: true
