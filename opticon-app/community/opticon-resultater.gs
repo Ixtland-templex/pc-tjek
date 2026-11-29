@@ -16,6 +16,7 @@
 
 var SHEET = 'Resultater';
 var MAX_PER_DAY = 1000;
+var MAX_FEEDBACK_PER_DAY = 200;
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -39,11 +40,29 @@ function valid_(r) {
   return null;
 }
 
+function feedback_(r) {
+  if (r.kind !== 'fejl' && r.kind !== 'idé') return out_({ ok: false, error: 'ukendt type' });
+  if (typeof r.text !== 'string' || r.text.length < 3 || r.text.length > 4000) return out_({ ok: false, error: 'tekst mangler eller er for lang' });
+  var props = PropertiesService.getScriptProperties();
+  var day = Utilities.formatDate(new Date(), 'UTC', 'yyyy-MM-dd');
+  var count = Number(props.getProperty('f_' + day) || 0);
+  if (count >= MAX_FEEDBACK_PER_DAY) return out_({ ok: false, error: 'for mange i dag' });
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Feedback');
+  if (!sh) { sh = ss.insertSheet('Feedback'); sh.appendRow(['tid', 'type', 'version', 'tekst', 'e-mail', 'pc', 'log']); sh.setFrozenRows(1); }
+  // Et ' foran forhindrer, at tekst bliver tolket som en formel i regnearket.
+  var safe = function (v, max) { return "'" + String(v || '').slice(0, max); };
+  sh.appendRow([new Date(), r.kind, safe(r.app, 12), safe(r.text, 4000), safe(r.mail, 100), safe(r.pc, 2000), safe(r.log, 30000)]);
+  props.setProperty('f_' + day, String(count + 1));
+  return out_({ ok: true });
+}
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
     var r = JSON.parse(e.postData.contents);
+    if (r && r.type === 'feedback') return feedback_(r);
     var err = valid_(r);
     if (err) return out_({ ok: false, error: err });
     var props = PropertiesService.getScriptProperties();

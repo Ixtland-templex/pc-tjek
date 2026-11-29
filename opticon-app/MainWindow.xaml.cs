@@ -106,6 +106,8 @@ namespace Opticon
             }
         }
 
+        void Feedback_Click(object sender, RoutedEventArgs e) { new Views.FeedbackWindow { Owner = this }.ShowDialog(); }
+
         void OpenLog_Click(object sender, RoutedEventArgs e)
         {
             try { Directory.CreateDirectory(App.DataDir); Process.Start(new ProcessStartInfo("explorer.exe", "\"" + App.DataDir + "\"") { UseShellExecute = true }); } catch { }

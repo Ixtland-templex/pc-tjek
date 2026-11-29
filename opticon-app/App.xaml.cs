@@ -60,8 +60,8 @@ namespace Opticon
             Log("Fejl: " + e.Exception);
             e.Handled = true;
             if (VagtMode) return;
-            MessageBox.Show("Der skete en fejl:\n\n" + e.Exception.Message, "Opticon", MessageBoxButton.OK, MessageBoxImage.Warning);
-            e.Handled = true;
+            if (MessageBox.Show("Der skete en fejl:\n\n" + e.Exception.Message + "\n\nVil du sende en fejlrapport til udvikleren? Du kan se, hvad der sendes, før du trykker Send.", "Opticon", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                try { new Views.FeedbackWindow("Fejl: " + e.Exception.Message + "\n\nDet gjorde jeg lige før: ") { Owner = MainWindow != null && MainWindow.IsVisible ? MainWindow : null }.ShowDialog(); } catch { }
         }
     }
 }
