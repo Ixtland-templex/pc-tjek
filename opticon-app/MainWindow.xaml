@@ -45,6 +45,56 @@
         <StackPanel>
           <TextBlock Text="Overblik" Style="{StaticResource H1}"/>
           <TextBlock Text="Din pc på et øjeblik." Style="{StaticResource Sub}" Margin="0,4,0,20"/>
+          <DockPanel Margin="0,0,0,10">
+            <Button x:Name="BtnCheckAll" DockPanel.Dock="Right" Content="🔍  Tjek alt igen" Click="CheckAll_Click" Margin="0" VerticalAlignment="Center"/>
+            <StackPanel>
+              <TextBlock x:Name="StatusTitle" Text="Tjekker din pc…" FontSize="17" FontWeight="SemiBold"/>
+              <TextBlock x:Name="StatusSub" Style="{StaticResource Sub}" Text="Sikkerhed, oprydning, opdateringer og helbred. Tryk på et felt for at se mere." Margin="0,2,0,0"/>
+            </StackPanel>
+          </DockPanel>
+          <UniformGrid Columns="4" Margin="0,0,-12,22">
+            <Button Style="{StaticResource Tile}" Tag="security" Click="Tile_Click" Margin="0,0,12,0">
+              <StackPanel>
+                <TextBlock Text="🛡  Sikkerhed" FontSize="13.5" FontWeight="SemiBold" Foreground="#C3CAD6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                  <Ellipse x:Name="DotSec" Width="10" Height="10" Fill="#3A4256" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="ValSec" Text="Tjekker…" FontSize="18" FontWeight="SemiBold" Foreground="#E7E9EE"/>
+                </StackPanel>
+                <TextBlock x:Name="SubSec" Text="" Foreground="#8C95A9" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button Style="{StaticResource Tile}" Tag="clean" Click="Tile_Click" Margin="0,0,12,0">
+              <StackPanel>
+                <TextBlock Text="🧹  Oprydning" FontSize="13.5" FontWeight="SemiBold" Foreground="#C3CAD6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                  <Ellipse x:Name="DotClean" Width="10" Height="10" Fill="#3A4256" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="ValClean" Text="Tjekker…" FontSize="18" FontWeight="SemiBold" Foreground="#E7E9EE"/>
+                </StackPanel>
+                <TextBlock x:Name="SubClean" Text="" Foreground="#8C95A9" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button Style="{StaticResource Tile}" Tag="updates" Click="Tile_Click" Margin="0,0,12,0">
+              <StackPanel>
+                <TextBlock Text="📦  Opdateringer" FontSize="13.5" FontWeight="SemiBold" Foreground="#C3CAD6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                  <Ellipse x:Name="DotUpd" Width="10" Height="10" Fill="#3A4256" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="ValUpd" Text="Tjekker…" FontSize="18" FontWeight="SemiBold" Foreground="#E7E9EE"/>
+                </StackPanel>
+                <TextBlock x:Name="SubUpd" Text="" Foreground="#8C95A9" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              </StackPanel>
+            </Button>
+            <Button Style="{StaticResource Tile}" Tag="health" Click="Tile_Click" Margin="0,0,12,0">
+              <StackPanel>
+                <TextBlock Text="💓  Helbred" FontSize="13.5" FontWeight="SemiBold" Foreground="#C3CAD6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                  <Ellipse x:Name="DotHealth" Width="10" Height="10" Fill="#3A4256" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="ValHealth" Text="Tjekker…" FontSize="18" FontWeight="SemiBold" Foreground="#E7E9EE"/>
+                </StackPanel>
+                <TextBlock x:Name="SubHealth" Text="" Foreground="#8C95A9" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              </StackPanel>
+            </Button>
+          </UniformGrid>
+          <TextBlock Text="Din hardware" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
           <UniformGrid Columns="2">
             <Border Style="{StaticResource CardB}" Margin="0,0,10,14">
               <StackPanel>

@@ -35,7 +35,7 @@
           <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
             <TextBlock x:Name="CrashBig" Text="…" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="💥  Nedbrud de seneste 14 dage" FontSize="15" FontWeight="SemiBold"/>
+              <TextBlock Text="💥  Systemnedbrud de seneste 14 dage" FontSize="15" FontWeight="SemiBold"/>
               <TextBlock x:Name="CrashSub" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
             </StackPanel>
           </StackPanel>
