@@ -58,6 +58,22 @@
       </Setter>
     </Style>
 
+    <Style x:Key="Tile" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="B" Background="#141823" BorderBrush="#20263A" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                        <ContentPresenter HorizontalAlignment="Stretch"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#5B4BC4"/><Setter TargetName="B" Property="Background" Value="#181D2B"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="CardB" TargetType="Border">
       <Setter Property="Background" Value="{StaticResource Card}"/><Setter Property="CornerRadius" Value="16"/>
       <Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="18"/>

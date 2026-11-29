@@ -72,9 +72,10 @@
 
 
       <!-- MalwareBazaar -->
-      <Border Style="{StaticResource CardB}" Margin="0,14,0,0">
-        <StackPanel>
-          <TextBlock Text="🧬  Ekstra tjek med MalwareBazaar (valgfrit)" FontSize="15" FontWeight="SemiBold"/>
+      <Border Style="{StaticResource CardB}" Margin="0,14,0,0" Padding="16,10">
+        <Expander x:Name="MbExpander" Header="Avanceret: ekstra tjek med MalwareBazaar (valgfrit)" Foreground="#9AA3B5">
+        <StackPanel Margin="0,10,0,0">
+          <TextBlock Text="🧬  Ekstra tjek med MalwareBazaar" FontSize="15" FontWeight="SemiBold" Foreground="#E7E9EE"/>
           <TextBlock x:Name="MbSub" Style="{StaticResource Sub}" Margin="0,2,0,8" TextWrapping="Wrap" Text="MalwareBazaar er en gratis database fra abuse.ch med over 1 million bekræftede malware-filer. Med en gratis nøgle slår Scan pc'en usignerede filers fingeraftryk op der. Kun fingeraftrykket sendes, aldrig selve filen."/>
           <TextBlock Style="{StaticResource Sub}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" Text="Sådan får du en nøgle (2 minutter): 1) Tryk &quot;Hent nøgle&quot; og log ind på auth.abuse.ch med fx Google eller GitHub. 2) Find &quot;Optional&quot; → &quot;Auth-Key&quot;, og tryk &quot;Generate Key&quot;. 3) Kopiér nøglen, sæt den ind herunder, og tryk Gem."/>
           <StackPanel Orientation="Horizontal">
@@ -84,6 +85,7 @@
             <Button x:Name="BtnMbRemove" Content="Fjern" Click="MbRemove_Click" Margin="0"/>
           </StackPanel>
         </StackPanel>
+        </Expander>
       </Border>
 
       <Border Style="{StaticResource CardB}" Margin="0,14,0,14">

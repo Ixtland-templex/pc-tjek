@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -49,6 +50,7 @@ namespace Opticon
                 modeTimer.Tick += async (s2, e2) => await Task.Run(() => Modes.Tick(false));
                 modeTimer.Start();
                 await LoadOverview();
+                _ = CheckAll();
                 await Task.Delay(4000);
                 await CheckUpdate(false);
             };
@@ -69,6 +71,96 @@ namespace Opticon
             BarRam.Value = i.RamUsedPct;
             TxtDisk.Text = "C: " + i.Disk;
             BarDisk.Value = 100 - i.DiskFreePct;
+        }
+
+        // ---------- Status på Overblik ----------
+        int statusRunning, statusIssues;
+
+        void SetTile(System.Windows.Shapes.Ellipse dot, TextBlock val, TextBlock sub, int level, string value, string text)
+        {
+            dot.Fill = Services.DotBrushes.For(level == 0 ? "#F05252" : level == 1 ? "#F5B83D" : level == 2 ? "#4ADE80" : "#6B8AFD");
+            val.Text = value; sub.Text = text;
+            if (level <= 1) statusIssues++;
+        }
+
+        async void CheckAll_Click(object sender, RoutedEventArgs e) { await CheckAll(); }
+
+        async Task CheckAll()
+        {
+            if (statusRunning > 0) return;
+            statusRunning = 4; statusIssues = 0;
+            BtnCheckAll.IsEnabled = false;
+            StatusTitle.Text = "Tjekker din pc…";
+            foreach (var t in new[] { ValSec, ValClean, ValUpd, ValHealth }) t.Text = "Tjekker…";
+            foreach (var t in new[] { SubSec, SubClean, SubUpd, SubHealth }) t.Text = "";
+            foreach (var d in new[] { DotSec, DotClean, DotUpd, DotHealth }) d.Fill = Services.DotBrushes.For("#3A4256");
+            await Task.WhenAll(TileSecurity(), TileClean(), TileUpdates(), TileHealth());
+            StatusTitle.Text = statusIssues == 0 ? "✓ Din pc ser fin ud" : statusIssues == 1 ? "1 ting kan gøres bedre" : statusIssues + " ting kan gøres bedre";
+            BtnCheckAll.IsEnabled = true;
+        }
+
+        async Task TileSecurity()
+        {
+            try
+            {
+                var r = await Task.Run(() => Services.SecurityCheck.Run());
+                int ok = r.Items.Count(i => i.Level == 2), bad = r.Items.Count(i => i.Level == 0), warn = r.Items.Count(i => i.Level == 1), known = ok + bad + warn;
+                SetTile(DotSec, ValSec, SubSec, bad > 0 ? 0 : warn > 0 ? 1 : 2, ok + " af " + known + " i orden",
+                    bad > 0 ? bad + " vigtig" + (bad == 1 ? "t" : "e") + " punkt" + (bad == 1 ? "" : "er") + " mangler" : warn > 0 ? warn + " forslag" : "God beskyttelse");
+            }
+            catch (Exception ex) { App.Log("Status sikkerhed: " + ex.Message); SetTile(DotSec, ValSec, SubSec, 3, "–", "Kunne ikke tjekke"); }
+            finally { statusRunning--; }
+        }
+
+        async Task TileClean()
+        {
+            try
+            {
+                long b = await Task.Run(() => Services.Cleanup.Categories().Where(c => c.Selected).Sum(c => { try { return Math.Max(0, Services.Cleanup.Measure(c)); } catch { return 0L; } }));
+                double gb = b / 1073741824.0;
+                SetTile(DotClean, ValClean, SubClean, gb >= 5 ? 1 : 2, Services.Cleanup.Fmt(b), gb >= 5 ? "kan ryddes op" : gb >= 0.5 ? "kan ryddes op (ikke meget)" : "Ryddeligt");
+            }
+            catch (Exception ex) { App.Log("Status oprydning: " + ex.Message); SetTile(DotClean, ValClean, SubClean, 3, "–", "Kunne ikke måle"); }
+            finally { statusRunning--; }
+        }
+
+        async Task TileUpdates()
+        {
+            try
+            {
+                var l = await Task.Run(() => Services.WingetUpdates.List());
+                SetTile(DotUpd, ValUpd, SubUpd, l.Count >= 3 ? 1 : 2, l.Count == 0 ? "Alt opdateret" : l.Count + (l.Count == 1 ? " program" : " programmer"),
+                    l.Count == 0 ? "Ingen kendte opdateringer" : "kan opdateres");
+            }
+            catch (Exception ex) { App.Log("Status opdateringer: " + ex.Message); SetTile(DotUpd, ValUpd, SubUpd, 3, "–", "winget mangler eller svarer ikke"); }
+            finally { statusRunning--; }
+        }
+
+        async Task TileHealth()
+        {
+            try
+            {
+                var c = await Task.Run(() => Services.Health.Crashes());
+                var h = await Task.Run(() => Services.Health.Check());
+                int bad = h.Count(i => i.Level == 0);
+                int lvl = c.System >= 2 || bad > 0 ? 0 : c.System == 1 || h.Any(i => i.Level == 1) ? 1 : 2;
+                SetTile(DotHealth, ValHealth, SubHealth, lvl,
+                    c.System == 0 ? "Stabil" : c.System + " systemnedbrud",
+                    (bad > 0 ? h.First(i => i.Level == 0).Name + " · " : "") + (c.Apps == 0 ? "ingen programnedbrud" : c.Apps + " programnedbrud") + " (14 dage)");
+            }
+            catch (Exception ex) { App.Log("Status helbred: " + ex.Message); SetTile(DotHealth, ValHealth, SubHealth, 3, "–", "Kunne ikke tjekke"); }
+            finally { statusRunning--; }
+        }
+
+        void Tile_Click(object sender, RoutedEventArgs e)
+        {
+            switch ((sender as FrameworkElement)?.Tag as string)
+            {
+                case "security": NavSecurity.IsChecked = true; break;
+                case "clean": NavClean.IsChecked = true; break;
+                case "updates": NavUpdates.IsChecked = true; break;
+                case "health": NavHealth.IsChecked = true; break;
+            }
         }
 
         void Nav_Checked(object sender, RoutedEventArgs e)

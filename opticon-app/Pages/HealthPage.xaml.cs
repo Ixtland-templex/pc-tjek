@@ -33,8 +33,9 @@ namespace Opticon.Pages
             {
                 var c = await Task.Run(() => Health.Crashes());
                 CrashList.ItemsSource = c.Rows;
-                CrashBig.Text = c.Total.ToString();
-                CrashBig.Foreground = DotBrushes.For(c.Total >= 5 ? "#FF5D6C" : c.Total >= 1 ? "#F6C344" : "#4ADE80");
+                CrashBig.Text = c.System.ToString();
+                CrashBig.ToolTip = "Systemnedbrud (blå skærm, uventet genstart). Programnedbrud: " + c.Apps;
+                CrashBig.Foreground = DotBrushes.For(c.System >= 2 ? "#FF5D6C" : c.System == 1 ? "#F6C344" : "#4ADE80");
                 CrashSub.Text = c.Summary;
             }
             catch (Exception ex) { App.Log("Nedbrud: " + ex); CrashSub.Text = "Kunne ikke læse hændelsesloggen."; }

@@ -22,7 +22,7 @@ namespace Opticon.Services
         public System.Windows.Media.Brush DotBrush { get { return DotBrushes.For(Level == 0 ? "#F05252" : Level == 1 ? "#F5B83D" : "#6B7488"); } }
     }
 
-    public class CrashResult { public List<CrashRow> Rows = new List<CrashRow>(); public int Total; public string Summary; }
+    public class CrashResult { public List<CrashRow> Rows = new List<CrashRow>(); public int Total, System, Apps; public string Summary; }
 
     public class GpuLive { public string Name; public double Power, Limit, Temp, Fan, Clock, Util, MemUsed, MemTotal; }
 
@@ -162,18 +162,23 @@ namespace Opticon.Services
                     : "Hvad gør jeg? 1) Opdatér " + nice + " (se Opdateringer). 2) Er det et spil eller en emulator: opdatér grafikdriveren, og slå overlays fra (Discord, MSI Afterburner/RTSS, NVIDIA-overlay). 3) Hjælper det ikke, så geninstallér det.";
                 res.Rows.Add(new CrashRow
                 {
-                    Level = n >= 3 ? 0 : n >= 2 ? 1 : 2, Sort = 1,
+                    Level = installer ? 3 : n >= 3 ? 1 : 2, Sort = 1,
                     Title = nice + (a.Item2 > 0 && a.Item3 > 0 ? " lukkede uventet / hang" : a.Item2 > 0 ? " lukkede uventet" : " holdt op med at svare"),
                     Count = n + (n == 1 ? " gang" : " gange"), Last = a.Item5.ToString("dd-MM HH:mm"),
                     Note = near != null ? "Begyndte " + a.Item4.ToString("dd-MM") + ", kort efter: " + near.Item2 + " (" + near.Item1.ToString("dd-MM HH:mm") + ")" : n >= 2 ? "Første gang " + a.Item4.ToString("dd-MM HH:mm") : "",
                     Advice = adv
                 });
             }
-            res.Total = apps.Values.Sum(a => a.Item2 + a.Item3) + sys.Count;
+            res.Apps = apps.Values.Sum(a => a.Item2 + a.Item3);
+            // Hændelser inden for 10 minutter af hinanden (blå skærm + genstart + nedlukning) tæller som ét systemnedbrud
+            var times = sys.Select(x => x.Item2).OrderBy(t => t).ToList();
+            for (int i = 0; i < times.Count; i++) if (i == 0 || (times[i] - times[i - 1]).TotalMinutes > 10) res.System++;
+            res.Total = res.Apps + res.System;
             var top = apps.Values.OrderByDescending(a => a.Item2 + a.Item3).FirstOrDefault();
+            string sysTxt = res.System == 0 ? "Windows selv har kørt stabilt" : res.System == 1 ? "Windows er gået ned 1 gang" : "Windows er gået ned " + res.System + " gange";
+            string appTxt = res.Apps == 0 ? "ingen programmer er gået ned" : res.Apps + " programnedbrud" + (top != null && top.Item2 + top.Item3 >= 2 ? " (mest " + Regex.Replace(top.Item1, @"\.exe$", "", RegexOptions.IgnoreCase) + ")" : "");
             res.Summary = res.Rows.Count == 0 ? "Ingen nedbrud eller uventede genstarter de seneste 14 dage. 🎉"
-                : top != null && top.Item2 + top.Item3 >= 2 ? Regex.Replace(top.Item1, @"\.exe$", "", RegexOptions.IgnoreCase) + " har haft problemer " + (top.Item2 + top.Item3) + " gange de seneste 14 dage. Start dér."
-                : "Enkelte nedbrud de seneste 14 dage. Intet gentager sig.";
+                : sysTxt + ", og " + appTxt + ". " + (res.System >= 2 ? "Flere systemnedbrud bør undersøges. Se rådene herunder." : "Programnedbrud er som regel programmets egen fejl, ikke pc'ens.");
             return res;
         }
 
