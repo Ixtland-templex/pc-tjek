@@ -20,6 +20,22 @@
         </DockPanel>
       </Border>
 
+      <!-- Lækket mail -->
+      <Border Style="{StaticResource CardB}" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="🔑  Er min mail lækket?" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock x:Name="LeakSub" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,10" Text="Tjek om din e-mail er med i kendte datalæk (fx LinkedIn, Adobe). Er den det, så skift adgangskode der, og brug ikke den samme kode andre steder. Opticon gemmer ikke din mail."/>
+          <DockPanel>
+            <Button x:Name="BtnLeak" DockPanel.Dock="Right" Content="🔍  Tjek" Style="{StaticResource Primary}" Click="Leak_Click" Margin="8,0,0,0"/>
+            <TextBox x:Name="LeakMail" Padding="8,6" Background="#0E1118" Foreground="#E7E9EE" BorderBrush="#2A3142" KeyDown="LeakMail_KeyDown"/>
+          </DockPanel>
+          <TextBlock x:Name="LeakResult" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="20" Visibility="Collapsed"/>
+          <TextBlock Style="{StaticResource Sub}" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap">
+            <Run Text="Slås op hos XposedOrNot (gratis, åben kildekode). Vil du dobbelttjekke: "/><Hyperlink Click="Hibp_Click" Foreground="#8AB4FF">Have I Been Pwned</Hyperlink>
+          </TextBlock>
+        </StackPanel>
+      </Border>
+
       <!-- Reklamer -->
       <Border Style="{StaticResource CardB}" Margin="0,0,0,14">
         <StackPanel>
@@ -34,6 +50,46 @@
             </StackPanel>
           </DockPanel>
           <ItemsControl x:Name="AdsList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="#1F2533" BorderThickness="0,1,0,0" Padding="0,7">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="32"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" FontSize="13.5" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Note}" Style="{StaticResource Sub}" FontSize="12"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <TextBlock Text="{Binding State}" Foreground="#9AA3B5" HorizontalAlignment="Right"/>
+                      <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="260"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Privatliv -->
+      <Border Style="{StaticResource CardB}" Margin="0,0,0,14">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,6">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+              <Button x:Name="BtnPrivUndo" Content="Sæt tilbage" Click="PrivUndo_Click" Visibility="Collapsed"/>
+              <Button x:Name="BtnPriv" Content="🕵  Slå valgte fra" Style="{StaticResource Primary}" Click="Priv_Click" Margin="0"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="🕵  Privatliv og AI-funktioner" FontSize="15" FontWeight="SemiBold"/>
+              <TextBlock x:Name="PrivSub" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Hvad Windows samler om dig, og AI-funktioner, du måske ikke har bedt om. Kan altid sættes tilbage."/>
+            </StackPanel>
+          </DockPanel>
+<ItemsControl x:Name="PrivList">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border BorderBrush="#1F2533" BorderThickness="0,1,0,0" Padding="0,7">
@@ -108,6 +164,60 @@
             </StackPanel>
           </DockPanel>
           <ItemsControl x:Name="InstallList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="#1F2533" BorderThickness="0,1,0,0" Padding="0,7">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="32"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Name}" FontSize="13.5" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Note}" Style="{StaticResource Sub}" FontSize="12"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+                      <TextBlock Text="{Binding State}" Foreground="#9AA3B5" HorizontalAlignment="Right"/>
+                      <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="260"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Reparér -->
+      <Border Style="{StaticResource CardB}" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="🛠  Reparér Windows" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,10" Text="Windows' egne reparationsværktøjer med ét klik. Brug dem, når noget driller, ikke som rutine. Et vindue viser, hvad der sker, og Windows spørger om lov."/>
+          <WrapPanel>
+            <Button Content="🧩  Reparér systemfiler (SFC + DISM)" Click="RepSys_Click" Margin="0,0,8,8"/>
+            <Button Content="🔄  Nulstil Windows Update" Click="RepWu_Click" Margin="0,0,8,8"/>
+            <Button Content="🌐  Nulstil netværket" Click="RepNet_Click" Margin="0,0,8,8"/>
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Sub}" FontSize="12" TextWrapping="Wrap" Text="Systemfiler: når Windows opfører sig mærkeligt eller går ned (10-30 min). Windows Update: når opdateringer fejler eller hænger. Netværk: når internettet ikke virker, selvom andre enheder har forbindelse."/>
+        </StackPanel>
+      </Border>
+
+      <!-- Gamle drivere -->
+      <Border Style="{StaticResource CardB}" Margin="0,0,0,14">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,6">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+              <Button x:Name="BtnDrvFind" Content="Find gamle drivere" Click="DrvFind_Click"/>
+              <Button x:Name="BtnDrv" Content="🧽  Fjern valgte" Style="{StaticResource Primary}" Click="Drv_Click" Margin="0" IsEnabled="False"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="🧽  Gamle drivere" FontSize="15" FontWeight="SemiBold"/>
+              <TextBlock x:Name="DrvSub" Style="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,2,0,0" Text="Windows gemmer alle gamle versioner af dine drivere. Især grafikdrivere fylder ofte 1 GB stykket. Opticon beholder altid den nyeste, og Windows nægter at fjerne en driver, der er i brug."/>
+            </StackPanel>
+          </DockPanel>
+<ItemsControl x:Name="DrvList">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border BorderBrush="#1F2533" BorderThickness="0,1,0,0" Padding="0,7">

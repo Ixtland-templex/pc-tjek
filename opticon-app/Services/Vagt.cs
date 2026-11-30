@@ -162,8 +162,29 @@ namespace Opticon.Services
         // ---------- Vagthund ----------
         static string Key(ScanFind f) { return f.Category + "|" + f.Title + "|" + Regex.Replace(f.Path ?? "", @"\d+(\.\d+){1,3}", "#"); }
 
+        static DateTime lastRevertCheck = DateTime.MinValue;
+        static string lastRevertKey = "";
+
+        /// <summary>Windows-opdateringer slår nogle gange reklamer og privatlivsindstillinger til igen. Sig til, hvis det er sket.</summary>
+        static void CheckReverted()
+        {
+            if ((DateTime.Now - lastRevertCheck).TotalHours < 6) return;
+            lastRevertCheck = DateTime.Now;
+            try
+            {
+                var list = Ads.Reverted().Concat(Privacy.Reverted()).ToList();
+                var key = string.Join("|", list);
+                if (list.Count == 0 || key == lastRevertKey) return;
+                lastRevertKey = key;
+                App.Log("Vagt: slået til igen af Windows: " + key);
+                Popup(1, "Windows har slået noget til igen", (list.Count == 1 ? list[0] : list.Count + " ting, du havde slået fra (fx " + list[0].ToLower() + "),") + " er slået til igen, sikkert efter en Windows-opdatering. Åbn Opticon → Værktøjer for at slå det fra igen.");
+            }
+            catch (Exception e) { App.Log("Vagt (genslået): " + e.Message); }
+        }
+
         static async Task Watchdog()
         {
+            try { await Task.Run(() => CheckReverted()); } catch { }
             try
             {
                 var r = await Task.Run(() => MalwareScan.Run((p, t) => { }, false));
