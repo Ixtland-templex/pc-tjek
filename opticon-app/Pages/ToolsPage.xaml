@@ -50,7 +50,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock Text="{Binding State}" Foreground="#9AA3B5" HorizontalAlignment="Right"/>
-                      <TextBlock Text="{Binding Status}" Foreground="#4ADE80" HorizontalAlignment="Right"/>
+                      <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="260"/>
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -87,7 +87,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock Text="{Binding State}" Foreground="#9AA3B5" HorizontalAlignment="Right"/>
-                      <TextBlock Text="{Binding Status}" Foreground="#4ADE80" HorizontalAlignment="Right"/>
+                      <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="260"/>
                     </StackPanel>
                   </Grid>
                 </Border>
@@ -124,7 +124,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
                       <TextBlock Text="{Binding State}" Foreground="#9AA3B5" HorizontalAlignment="Right"/>
-                      <TextBlock Text="{Binding Status}" Foreground="#4ADE80" HorizontalAlignment="Right"/>
+                      <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" HorizontalAlignment="Right" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="260"/>
                     </StackPanel>
                   </Grid>
                 </Border>

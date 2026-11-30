@@ -21,7 +21,8 @@ namespace Opticon.Services
         public string Note { get; set; }
         public bool Installed { get; set; }
         bool sel; public bool Selected { get { return sel; } set { sel = value; On("Selected"); } }
-        string status = ""; public string Status { get { return status; } set { status = value; On("Status"); } }
+        string status = ""; public string Status { get { return status; } set { status = value; On("Status"); On("StatusBrush"); } }
+        public System.Windows.Media.Brush StatusBrush { get { return DotBrushes.For(status.StartsWith("✓") ? "#4ADE80" : status.EndsWith("…") ? "#9AA3B5" : "#F5B83D"); } }
         public string State { get; set; }
         public event PropertyChangedEventHandler PropertyChanged;
         void On(string n) { var h = PropertyChanged; if (h != null) h(this, new PropertyChangedEventArgs(n)); }
@@ -109,7 +110,8 @@ namespace Opticon.Services
             var rows = new List<PickRow>();
             foreach (var b in List)
             {
-                var hits = pkgs.Where(p => { try { return p.Id.Name.StartsWith(b.Item1, StringComparison.OrdinalIgnoreCase) && !p.IsFramework; } catch { return false; } }).ToList();
+                // Windows-komponenter (signeret som "System") kan ikke fjernes: dem viser vi ikke
+                var hits = pkgs.Where(p => { try { return p.Id.Name.StartsWith(b.Item1, StringComparison.OrdinalIgnoreCase) && !p.IsFramework && p.SignatureKind != Windows.ApplicationModel.PackageSignatureKind.System; } catch { return false; } }).ToList();
                 if (hits.Count == 0) continue;
                 rows.Add(new PickRow { Id = string.Join("|", hits.Select(h => h.Id.FullName)), Name = b.Item2, Note = b.Item4, Selected = b.Item3, Installed = true });
             }
@@ -124,11 +126,25 @@ namespace Opticon.Services
                 try
                 {
                     var res = pm.RemovePackageAsync(full).AsTask().Result;
-                    if (res.IsRegistered) err = res.ErrorText; else ok++;
+                    if (res.IsRegistered) err = !string.IsNullOrWhiteSpace(res.ErrorText) ? res.ErrorText : res.ExtendedErrorCode != null ? "0x" + res.ExtendedErrorCode.HResult.ToString("X8") : "ukendt fejl"; else ok++;
                 }
-                catch (Exception e) { err = (e.InnerException ?? e).Message; }
+                catch (Exception e)
+                {
+                    var x = e.InnerException ?? e;
+                    err = !string.IsNullOrWhiteSpace(x.Message) ? x.Message : "0x" + x.HResult.ToString("X8");
+                    // Nogle apps vil kun fjernes via PowerShell (samme som "Afinstaller" i Start-menuen)
+                    try
+                    {
+                        var o = Health.Run(System.IO.Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -Command \"Remove-AppxPackage -Package '" + full.Replace("'", "") + "' -ErrorAction Stop; 'OK'\"");
+                        if (o.Contains("OK")) { err = null; ok++; }
+                    }
+                    catch { }
+                }
             App.Log("Fjern app " + r.Name + ": " + (err ?? "ok"));
-            return err == null ? "✓ Fjernet" : ok > 0 ? "Delvist fjernet" : "Kunne ikke fjernes: " + err;
+            if (err == null) return "✓ Fjernet";
+            if (ok > 0) return "Delvist fjernet";
+            if (err.Contains("0x80073CFA") || err.IndexOf("part of Windows", StringComparison.OrdinalIgnoreCase) >= 0 || err.IndexOf("del af Windows", StringComparison.OrdinalIgnoreCase) >= 0) return "Er en del af Windows og kan ikke fjernes";
+            return "Kunne ikke fjernes (" + (err.Length > 60 ? err.Substring(0, 60) + "…" : err) + ")";
         }
     }
 
