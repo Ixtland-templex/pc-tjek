@@ -68,6 +68,12 @@ namespace Opticon
             TxtCpuDetail.Text = i.CpuDetail;
             TxtGpu.Text = i.Gpus.Count > 0 ? string.Join("\n", i.Gpus) : "Ikke fundet";
             TxtRam.Text = i.Ram + " RAM · " + i.RamUsedPct + " % i brug";
+            if (i.RamReservedGB > 0)
+            {
+                TxtRamNote.Visibility = Visibility.Visible;
+                TxtRamNote.Text = i.RamReservedGB + " GB er reserveret til grafikken, så Windows kan bruge " + i.RamUsableGB + " GB." +
+                    (i.RamReservedGB >= 8 ? " Det er meget. Bruger du ikke tunge spil eller lokal AI, kan du give mere til Windows: AMD Software → Ydelse → Tuning → \"Variabel grafikhukommelse\" (eller \"UMA Frame Buffer Size\" i BIOS). 2–4 GB er nok til almindelig brug." : "");
+            }
             BarRam.Value = i.RamUsedPct;
             TxtDisk.Text = "C: " + i.Disk;
             BarDisk.Value = 100 - i.DiskFreePct;

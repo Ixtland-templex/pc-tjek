@@ -121,6 +121,7 @@
               <StackPanel>
                 <TextBlock Text="🧠  Hukommelse og disk" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
                 <TextBlock x:Name="TxtRam" Text="Henter…" FontSize="16"/>
+                <TextBlock x:Name="TxtRamNote" Visibility="Collapsed" Foreground="#F5B83D" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <ProgressBar x:Name="BarRam" Height="6" Margin="0,8,0,12" Maximum="100" Background="#1E2433" BorderThickness="0" Foreground="#8B5CF6"/>
                 <TextBlock x:Name="TxtDisk" FontSize="14"/>
                 <ProgressBar x:Name="BarDisk" Height="6" Margin="0,8,0,0" Maximum="100" Background="#1E2433" BorderThickness="0" Foreground="#3B9EFF"/>

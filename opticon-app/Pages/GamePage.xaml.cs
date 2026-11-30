@@ -46,12 +46,23 @@ namespace Opticon.Pages
         /// <summary>Første gang: spørg om resultater må deles. Derefter deles de automatisk (kan slås fra under Om Opticon).</summary>
         async Task AskAndShare(BenchResult r)
         {
-            if (Settings.Current.ShareResults == null)
+            if (Settings.Current.ShareResults != true)
             {
-                var ans = MessageBox.Show("Må Opticon dele dine benchmark-resultater anonymt?\n\nSå kan du (og andre) se, om pc'en yder som andre med samme processor og grafikkort.\n\nDer deles kun: processor, grafikkort, RAM, diskmodel, bærbar/stationær og testtallene. Ingen navne, filer eller IP-adresser.\n\nDu bliver ikke spurgt igen. Det kan altid ændres under Om Opticon.", "Del resultater?", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                Settings.Current.ShareResults = ans == MessageBoxResult.Yes; Settings.Save();
+                var share = new System.Windows.Forms.TaskDialogButton("Del resultatet");
+                var no = new System.Windows.Forms.TaskDialogButton("Ikke nu");
+                var page = new System.Windows.Forms.TaskDialogPage
+                {
+                    Caption = "Opticon", Heading = "Vil du dele dit resultat anonymt?",
+                    Text = "Så kan du og andre se, om pc'en yder som andre med samme processor og grafikkort.\n\nDer deles kun processor, grafikkort, RAM, diskmodel, bærbar/stationær og testtallene. Ingen navne, filer eller IP-adresser.",
+                    Icon = System.Windows.Forms.TaskDialogIcon.Information,
+                    Buttons = { share, no }, DefaultButton = share,
+                    Verification = new System.Windows.Forms.TaskDialogVerificationCheckBox("Del automatisk fremover (kan ændres under Om Opticon)", true)
+                };
+                var owner = new System.Windows.Interop.WindowInteropHelper(Window.GetWindow(this)).Handle;
+                var res = System.Windows.Forms.TaskDialog.ShowDialog(owner, page);
+                if (res != share) { BenchSub.Text += " · Ikke delt (du kan dele med \"Del mit resultat\")"; return; }
+                if (page.Verification.Checked) { Settings.Current.ShareResults = true; Settings.Save(); }
             }
-            if (Settings.Current.ShareResults != true) return;
             var err = await Task.Run(() => Community.Submit(r));
             if (err == null) BenchSub.Text += " · 👥 Delt anonymt";
             else if (err != "nourl") App.Log("Automatisk deling fejlede: " + err);
@@ -231,6 +242,7 @@ namespace Opticon.Pages
                 Show(r, prev, null);
                 shown = r;
                 if (full && r.Score > 0 && !r.OnBattery) await AskAndShare(r);
+                else if (full && r.OnBattery) BenchSub.Text += " · 🔌 Målt på batteri, så det deles ikke. Sæt opladeren i for et retfærdigt resultat.";
                 LoadCompare();
             }
             catch (Exception ex)
