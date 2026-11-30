@@ -83,10 +83,16 @@ namespace Opticon.Pages
             {
                 if (id.StartsWith("fix:"))
                 {
+                    if (TweaksExtra.NeedsAdmin(id.Substring(4)) && !Admin.IsElevated)
+                    {
+                        if (MessageBox.Show("Det kræver administrator.\n\nGenstarte Opticon som administrator nu? Tryk så på knappen igen.", "Opticon", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes) Admin.RestartElevated("--page tweaks");
+                        return;
+                    }
                     MessageBox.Show(TweaksMore.Fix(id.Substring(4)), "Opticon", MessageBoxButton.OK, MessageBoxImage.Information);
                     Load();
                 }
                 else if (id.StartsWith("ms-settings:")) Open(id);
+                else if (id.StartsWith("shell:")) Process.Start(new ProcessStartInfo("explorer.exe", id) { UseShellExecute = true });
                 else if (id.StartsWith("run:")) Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, id.Substring(4))) { UseShellExecute = true });
                 else if (id == "page:modes") { var mw = Window.GetWindow(this) as MainWindow; if (mw != null) mw.NavModes.IsChecked = true; }
                 else if (id == "display") Open("ms-settings:display");
