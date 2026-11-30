@@ -90,6 +90,7 @@ namespace Opticon.Pages
                 else if (id.StartsWith("run:")) Process.Start(new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, id.Substring(4))) { UseShellExecute = true });
                 else if (id == "page:modes") { var mw = Window.GetWindow(this) as MainWindow; if (mw != null) mw.NavModes.IsChecked = true; }
                 else if (id == "display") Open("ms-settings:display");
+                else if (id == "amdsw") { var f = TweaksMore.AmdSoftware; if (f != null) Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
                 else if (id == "bios")
                 {
                     if (!Admin.IsElevated)

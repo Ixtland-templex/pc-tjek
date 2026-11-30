@@ -27,6 +27,57 @@ namespace Opticon.Services
             Safe(() => cards.Add(GameSettingsCard(laptop)));
             Safe(() => cards.Add(Overlays()));
             Safe(() => cards.Add(DiskCard()));
+            Safe(() => { var g = IgpuCard(); if (g != null) cards.Insert(Math.Min(1, cards.Count), g); });
+        }
+
+        public static string AmdSoftware
+        {
+            get
+            {
+                foreach (var p in new[] { @"AMD\CNext\CNext\RadeonSoftware.exe", @"AMD\CNext\CNext\cncmd.exe" })
+                {
+                    var f = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), p);
+                    if (System.IO.File.Exists(f)) return f;
+                }
+                return null;
+            }
+        }
+
+        // ---------- Indbygget grafik, der låner af RAM'en ----------
+        static TweakCard IgpuCard()
+        {
+            double inst = 0;
+            foreach (var m in Wmi.Query(@"root\cimv2", "SELECT Capacity FROM Win32_PhysicalMemory")) inst += Convert.ToDouble(Wmi.Prop(m, "Capacity") ?? 0) / 1073741824.0;
+            var os = Wmi.First(@"root\cimv2", "SELECT TotalVisibleMemorySize, FreePhysicalMemory FROM Win32_OperatingSystem");
+            double vis = Convert.ToDouble(Wmi.Prop(os, "TotalVisibleMemorySize") ?? 0) / 1048576.0, free = Convert.ToDouble(Wmi.Prop(os, "FreePhysicalMemory") ?? 0) / 1048576.0;
+            int reserved = (int)Math.Round(inst - vis);
+            if (inst <= 0 || reserved < 2) return null;
+            var gpus = Wmi.Query(@"root\cimv2", "SELECT Name FROM Win32_VideoController").Select(g => Convert.ToString(Wmi.Prop(g, "Name")) ?? "").ToList();
+            bool dedicated = gpus.Any(n => Regex.IsMatch(n, @"RTX|GTX|RX \d{4}(?!M)|Arc A\d", RegexOptions.IgnoreCase));
+            string igpu = gpus.FirstOrDefault(n => !Regex.IsMatch(n, @"RTX|GTX", RegexOptions.IgnoreCase)) ?? "den indbyggede grafik";
+            int usedPct = vis > 0 ? (int)Math.Round(100 - free / vis * 100) : 0;
+            var c = new TweakCard { Icon = "🧩", Title = "Grafikhukommelse (indbygget grafik)", Now = reserved + " GB til grafik", Can = Math.Round(vis) + " GB til Windows" };
+            bool amd = igpu.IndexOf("Radeon", StringComparison.OrdinalIgnoreCase) >= 0;
+            string how = amd ? "AMD Software → Ydelse → Tuning → \"Variabel grafikhukommelse\". Findes den ikke dér: BIOS → \"UMA Frame Buffer Size\"." : "BIOS → \"UMA Frame Buffer Size\" eller \"iGPU Memory\" (navnet afhænger af producenten).";
+            if (reserved >= 8 && usedPct >= 70 && !dedicated)
+            {
+                c.State = "tip"; c.Badge = "Kan give mere RAM";
+                c.Text = igpu + " har reserveret " + reserved + " GB af dine " + Math.Round(inst) + " GB RAM, og Windows bruger allerede " + usedPct + " % af resten. Bruger du ikke tunge spil eller lokal AI, så sæt grafikken til 4 GB. Så får Windows " + Math.Round(inst - 4) + " GB, og pc'en bliver mindre sløv med mange faner og programmer.";
+            }
+            else if (reserved >= 8)
+            {
+                c.State = "info"; c.Badge = "Sat til spil";
+                c.Text = igpu + " har reserveret " + reserved + " GB, hvilket er godt til spil og lokal AI på den indbyggede grafik. Bliver pc'en sløv med mange programmer åbne, så giv Windows mere ved at sætte grafikken lavere (fx 4 GB).";
+            }
+            else
+            {
+                c.State = "good"; c.Badge = "Fin balance";
+                c.Text = igpu + " har reserveret " + reserved + " GB. Det er en god balance til almindelig brug. Spiller du meget på den indbyggede grafik og har 32 GB eller mere, kan 8 GB give lidt flere FPS i nogle spil.";
+            }
+            c.Steps = "Sådan ændrer du det: " + how + " Genstart bagefter. Ingen risiko: du kan altid ændre det tilbage.";
+            if (amd && AmdSoftware != null) { c.Action = "🔴  Åbn AMD Software"; c.ActionId = "amdsw"; }
+            c.Action2 = "⚙  Genstart til BIOS"; c.Action2Id = "bios";
+            return c;
         }
 
         static void Safe(Action a) { try { a(); } catch (Exception e) { App.Log("Optimering: " + e.Message); } }
