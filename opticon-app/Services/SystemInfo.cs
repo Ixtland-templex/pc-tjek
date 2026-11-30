@@ -16,7 +16,7 @@ namespace Opticon.Services
         public string CpuDetail = "";
         public List<string> Gpus = new List<string>();
         public string Ram = "";
-        public int RamUsedPct;
+        public int RamUsedPct, RamInstalledGB, RamUsableGB, RamReservedGB;
         public string Disk = "";
         public int DiskFreePct;
         public string Board = "";
@@ -55,7 +55,12 @@ namespace Opticon.Services
                     i.Uptime = up.TotalDays >= 1 ? string.Format("tændt i {0:0.#} dage", up.TotalDays) : ((int)up.TotalHours == 1 ? "tændt i 1 time" : string.Format("tændt i {0} timer", (int)up.TotalHours));
                     double totKb = Convert.ToDouble(os["TotalVisibleMemorySize"]), freeKb = Convert.ToDouble(os["FreePhysicalMemory"]);
                     i.RamUsedPct = (int)Math.Round(100 - freeKb / totKb * 100);
-                    i.Ram = string.Format("{0} GB", Math.Round(totKb / 1024 / 1024));
+                    double visGb = totKb / 1024 / 1024, instGb = 0;
+                    try { foreach (var m in Query("SELECT Capacity FROM Win32_PhysicalMemory")) instGb += Convert.ToDouble(m["Capacity"]) / 1073741824.0; } catch { }
+                    i.RamInstalledGB = (int)Math.Round(instGb); i.RamUsableGB = (int)Math.Round(visGb);
+                    // Integreret grafik (fx AMD Radeon 860M) låner af RAM'en. Windows kalder det "reserveret til hardware".
+                    i.RamReservedGB = instGb > visGb + 1.5 ? (int)Math.Round(instGb - visGb) : 0;
+                    i.Ram = i.RamReservedGB > 0 ? string.Format("{0} GB", i.RamInstalledGB) : string.Format("{0} GB", Math.Round(visGb));
                 }
             }
             catch (Exception e) { App.Log("OS-info: " + e.Message); }
