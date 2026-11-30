@@ -27,6 +27,7 @@ namespace Opticon.Services
             Safe(() => cards.Add(GameSettingsCard(laptop)));
             Safe(() => cards.Add(Overlays()));
             Safe(() => cards.Add(DiskCard()));
+            TweaksExtra.Add(cards, laptop);
             Safe(() => { var g = IgpuCard(); if (g != null) cards.Insert(Math.Min(1, cards.Count), g); });
         }
 
@@ -281,6 +282,10 @@ namespace Opticon.Services
                     case "storagesense":
                         using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy", true)) k.SetValue("01", 1, RegistryValueKind.DWord);
                         done.Add("Lagerfornuft er slået til");
+                        break;
+                    default:
+                        var t = TweaksExtra.Fix(id);
+                        if (t != null) done.Add(t);
                         break;
                 }
             App.Log("Retter: " + ids);
