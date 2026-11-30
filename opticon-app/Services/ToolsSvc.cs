@@ -232,6 +232,15 @@ namespace Opticon.Services
 
         public static bool HasBackup { get { return File.Exists(Backup); } }
 
+        /// <summary>Reklamer, som Opticon har slået fra, men som Windows har slået til igen.</summary>
+        public static List<string> Reverted()
+        {
+            if (!File.Exists(Backup)) return new List<string>();
+            Dictionary<string, int?> bak;
+            try { bak = JsonSerializer.Deserialize<Dictionary<string, int?>>(File.ReadAllText(Backup)); } catch { return new List<string>(); }
+            return Rows().Where(r => r.Installed && bak.ContainsKey(r.Id)).Select(r => r.Name).ToList();
+        }
+
         public static void TurnOff(IEnumerable<string> ids)
         {
             var bak = new Dictionary<string, int?>();
